@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>SafeSpace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  font-family: system-ui, sans-serif;
+  background:#f4f8fb;
+  margin:0;
+  padding:20px;
+}
+h1{text-align:center;color:#2c7be5}
+.box{
+  background:white;
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:16px;
+  box-shadow:0 2px 6px rgba(0,0,0,.08)
+}
+textarea{
+  width:100%;
+  min-height:100px;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+button{
+  background:#2c7be5;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  margin-top:10px;
+}
+button:active{opacity:.8}
+.ai{
+  background:#eef5ff;
+  padding:10px;
+  border-radius:8px;
+  margin-top:10px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+th,td{
+  border-bottom:1px solid #ddd;
+  padding:8px;
+  text-align:left;
+}
+small{color:#666}
+</style>
+</head>
+
+<body>
+
+<h1>SafeSpace</h1>
+<p style="text-align:center;color:#666">
+พื้นที่ปลอดภัยสำหรับระบายความรู้สึก (ไม่ระบุตัวตน)
+</p>
+
+<div class="box">
+  <h3>🗓 เลือกวันที่</h3>
+  <input type="date" id="date">
+</div>
+
+<div class="box">
+  <h3>📝 ระบายความรู้สึก</h3>
+  <textarea id="text" placeholder="วันนี้คุณรู้สึกอย่างไร..."></textarea>
+  <button onclick="save()">บันทึก</button>
+  <div id="ai" class="ai" style="display:none"></div>
+</div>
+
+<div class="box">
+  <h3>📊 บันทึกย้อนหลัง</h3>
+  <table id="table">
+    <tr><th>วันที่</th><th>ความรู้สึก</th></tr>
+  </table>
+</div>
+
+<script>
+const dateInput = document.getElementById("date");
+dateInput.valueAsDate = new Date();
+
+function save(){
+  const date = dateInput.value;
+  const text = document.getElementById("text").value.trim();
+  if(!text) return alert("กรุณาพิมพ์ข้อความ");
+
+  const data = JSON.parse(localStorage.getItem("safespace")||"{}");
+  data[date]=text;
+  localStorage.setItem("safespace",JSON.stringify(data));
+
+  document.getElementById("ai").style.display="block";
+  document.getElementById("ai").innerText =
+    "AI: ขอบคุณที่แบ่งปันความรู้สึกนะ 💙 จากที่อ่านมา คุณอาจกำลังแบกรับหลายอย่างอยู่ อย่าลืมว่าคุณไม่ได้อยู่คนเดียว และคุณมีคุณค่าเสมอ";
+
+  document.getElementById("text").value="";
+  load();
+}
+
+function load(){
+  const table = document.getElementById("table");
+  table.innerHTML="<tr><th>วันที่</th><th>ความรู้สึก</th></tr>";
+  const data = JSON.parse(localStorage.getItem("safespace")||"{}");
+  Object.keys(data).sort().reverse().forEach(d=>{
+    table.innerHTML += `<tr><td>${d}</td><td>${data[d]}</td></tr>`;
+  });
+}
+load();
+</script>
+
+</body>
+</html>
